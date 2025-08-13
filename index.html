@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Command Assistent</title>
+    <style>
+
+       
+        body{
+            font-family: Arial, Helvetica, sans-serif;
+            padding: 20px;
+            background: #f9fef9;
+
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+          .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+          h2 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: blue;
+            font-size: 2rem;
+            font-weight: 600;
+        }
+        #start{
+          
+
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+
+        #start:hover {
+            background-color: #1d5087;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+        #output{
+            margin-top: 20px;
+            padding: 15px;
+            font-size: 20px;
+          border: 2px dashed #439ecc;
+          background: #fff;
+           transition: all 0.3s ease;
+          min-height: 100px;
+            border-radius: 10px;
+          font-style: italic;
+        }
+
+        #output:empty::before {
+            content: "Spoken text will appear here...";
+            color: #6c757d;
+            font-style: italic;
+        }
+          .mic-icon {
+            display: inline-block;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+         .controls {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 50px;
+        }
+        
+
+
+
+    </style>
+</head>
+<body>
+    <div class="container">
+    <h2>Voice Command Assistent</h2>
+    <div class="controls">
+    <button id="start">
+        <span class="mic-icon">🎤</span>Start listening</button>
+
+        </div>
+    <div id="output"></div>
+    </div>
+    <script>
+
+        // hamne upper ka div ek constant me fix krke rakh liya hai
+        const output=document.getElementById("output");
+        const startBtn=document.getElementById("start");
+
+        // check browser capability
+
+        const SpeechRecognition=window.speechRecognition || window.webkitSpeechRecognition;
+
+
+        if(!SpeechRecognition){
+            output.innerText="Speech recognition is not supported in this browser";
+            startBtn.disabled=true;
+        }
+
+        else{
+            const recognition = new SpeechRecognition();
+            recognition.lang='en-Us';
+            recognition.continuous=false;
+            recognition.interimResults=false;
+        
+        startBtn.onclick=()=>{
+            recognition.start();
+            startBtn.innerText="Listening...";
+        };
+        recognition.onresult=(event)=>{
+            const t=event.results[0][0].transcript;
+            output.innerText=t;
+                 console.log(t);
+
+                   const speech = new SpeechSynthesisUtterance();
+                 speech.text = t;
+                 speech.lang = 'en-US';
+                 window.speechSynthesis.speak(speech);
+                 redirectToWebsite(t);
+
+                //  if(t==="YouTube" || t=="Open YouTube"){
+                //     // window.location.href="https://www.youtube.com/";
+                //     window.open("https://www.youtube.com/","_blank");
+                //  }
+                // else if(t==="LinkedIn"){
+                //      window.open("https://www.linkedin.com/in/priti-saroj-5a7093230/","_blank");
+                // }
+
+                // else if(t==="Facebook"){
+                //      window.open("https://www.facebook.com/?_rdr","_blank");
+                // }
+            
+            startBtn.innerText="Start listening";
+        };
+        recognition.onerror=(event)=>{
+            output.innerText="Error: "+event.error;
+            startBtn.innerText="Start Listening";
+        };
+        recognition.onend = ()=>{
+            if(startBtn.innerText==="Listening..."){
+                startBtn.innerText="Start Listening";
+            }
+        };
+
+        
+    }
+
+    function redirectToWebsite(command){
+        if(command.startsWith("open")){
+            let siteName = command.replace('open', '').trim().replace(/\s+/g, '');
+            let url = `https://www.${siteName}.com`;
+            window.open(url,"_blank");
+        }
+    }
+
+    </script>
+</body>
+</html>
